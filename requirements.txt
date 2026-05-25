@@ -1,0 +1,5 @@
+streamlit>=1.57,<1.58
+groq>=0.31,<0.32
+python-dotenv>=1.1,<1.2
+pandas>=2.3,<2.4
+plotly>=6.4,<6.5

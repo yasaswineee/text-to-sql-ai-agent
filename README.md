@@ -1,69 +1,164 @@
 # Text-to-SQL AI Agent
 
-A Streamlit app that converts plain-English questions into SQLite queries for a sample store database.
+![Python](https://img.shields.io/badge/Python-3.11-blue?style=flat-square&logo=python)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.x-red?style=flat-square&logo=streamlit)
+![Groq](https://img.shields.io/badge/Groq-Llama_3.3-green?style=flat-square)
+![SQLite](https://img.shields.io/badge/SQLite-3-lightblue?style=flat-square&logo=sqlite)
+![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
+
+A web app that takes plain-English questions and returns SQL query results from a real database — powered by Llama 3.3 70B running on Groq.
+
+---
+
+## What is this?
+
+Most people can't write SQL. But everyone can ask:
+
+- *"Which city has the most customers?"*
+- *"Show me all electronics under $300"*
+- *"Which seller has the highest rating?"*
+
+This app takes those questions, generates valid SQL using Llama 3.3 70B, executes it against a SQLite database, and returns results — with charts and CSV export.
+
+---
 
 ## Features
 
-- Natural language to SQL using Groq and Llama 3.3
-- Built-in sample SQLite database
-- Read-only SQL validation before execution
-- Single-statement SQL guard, blocked unsafe SQLite functions, row limit, and query timeout
-- Query results table, CSV export, and automatic charts
-- Quick examples that work even without an API key
+- Natural language to SQL via Llama 3.3 70B (Groq API)
+- 5-table store database with 380+ records
+- Multi-layer SQL injection protection
+- Auto-generated bar, line, and pie charts from results
+- CSV export for any query
+- Query history (last 5 queries)
+- 10 clickable example questions that work without an API key
+
+---
+
+## How it works
+User types a question
+↓
+Llama 3.3 70B generates SQL
+↓
+SQL validation (injection check, SELECT only, single statement)
+↓
+Read-only SQLite execution (2s timeout, 500 row limit)
+↓
+Results shown as table + chart
+
+---
+
+## Database Schema
+
+| Table | Columns |
+|---|---|
+| customers | id, name, email, city, spending |
+| sellers | id, name, email, city, rating |
+| products | id, name, category, price, stock, seller_id |
+| orders | id, customer_id, product_id, quantity, total |
+| reviews | id, customer_id, product_id, rating, comment |
+
+---
+
+## Security
+
+- Read-only database connection
+- Blocked SQL keywords (DROP, DELETE, INSERT, UPDATE, etc.)
+- Blocked dangerous SQLite functions
+- Single statement enforcement
+- SQL comment stripping
+- 2-second query timeout
+- 500-row result cap
+- API key stored in `.env` or Streamlit Secrets
+
+---
 
 ## Setup
 
-```powershell
+**1. Clone the repo**
+```bash
+git clone https://github.com/yasaswineee/text-to-sql-ai-agent.git
+cd text-to-sql-ai-agent
+```
+
+**2. Create virtual environment**
+```bash
 python -m venv venv
 venv\Scripts\activate
+```
+
+**3. Install dependencies**
+```bash
 pip install -r requirements.txt
+```
+
+**4. Add your Groq API key**
+```bash
 copy .env.example .env
 ```
-
-Add your Groq API key to `.env`:
-
-```env
+Open `.env` and add:
 GROQ_API_KEY=your_groq_api_key_here
-```
+Get a free key at [console.groq.com](https://console.groq.com)
 
-Create or refresh the sample database:
-
-```powershell
+**5. Create the database**
+```bash
 python database.py
 ```
 
-Run the app:
-
-```powershell
+**6. Run the app**
+```bash
 streamlit run app.py
 ```
 
-Run the safety checks:
+Open http://localhost:8501
 
-```powershell
+---
+
+## Deployment on Streamlit Cloud
+
+1. Push to GitHub (never commit `.env`)
+2. Go to [share.streamlit.io](https://share.streamlit.io)
+3. Connect your GitHub repo
+4. Under App Settings → Secrets, add:
+GROQ_API_KEY = "your_groq_api_key_here"
+5. Deploy — the app auto-creates the database on first run
+
+---
+
+## Running Safety Tests
+
+```bash
 python test_safety.py
 ```
 
-## Deploying
+---
 
-Do not commit `.env`. Add the Groq key as a deployment secret instead.
+## Tech Stack
 
-For Streamlit Community Cloud, add this in app settings under **Secrets**:
+| Technology | Purpose |
+|---|---|
+| Python 3.11 | Core language |
+| Streamlit | Web UI |
+| Groq API | LLM inference |
+| Llama 3.3 70B | SQL generation |
+| SQLite | Database |
+| Pandas | Data processing |
+| Plotly | Charts |
+| python-dotenv | API key management |
 
-```toml
-GROQ_API_KEY = "your_new_groq_key_here"
-```
+---
 
-The app reads the key from either local `.env` or hosted Streamlit secrets. If `store.db` is not uploaded, the app creates the sample database automatically on startup.
+## Project Structure
+text-to-sql-ai-agent/
+├── app.py              # Main Streamlit app
+├── database.py         # Database setup
+├── test_safety.py      # Safety tests
+├── requirements.txt    # Dependencies
+├── .env.example        # API key template
+├── .gitignore
+└── README.md
 
-## Database
+---
 
-The app uses `store.db` with these tables:
+## Author
 
-- `customers`
-- `sellers`
-- `products`
-- `orders`
-- `reviews`
-
-The database is opened in read-only mode from the app. Only one `SELECT` statement is allowed per request, unsafe SQLite functions are blocked, and generated result sets are capped.
+Built by Yasaswi — [GitHub](https://github.com/yasaswineee)
